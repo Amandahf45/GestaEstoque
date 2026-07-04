@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sistema de Gerenciamento de Vendas</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --primary: #1e293b;
+    --primary-dark: #0f172a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.04);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  header p {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--accent);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .kpi-card.success { border-left-color: var(--success); }
+  .kpi-card.warning { border-left-color: var(--warning); }
+  .kpi-card.primary { border-left-color: var(--primary); }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+    color: var(--text);
+  }
+
+  /* Form Section */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+  }
+
+  input, select, textarea {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #f8fafc;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  textarea { resize: vertical; min-height: 60px; }
+
+  .form-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #cbd5e1; }
+
+  .btn-danger {
+    background: var(--danger);
+    color: white;
+  }
+  .btn-danger:hover { background: #dc2626; }
+
+  .btn-warning {
+    background: var(--warning);
+    color: white;
+  }
+  .btn-warning:hover { background: #d97706; }
+
+  .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+  /* Filters */
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    align-items: end;
+  }
+
+  /* Table */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 0.88rem;
+  }
+
+  thead {
+    background: var(--primary);
+    color: white;
+  }
+
+  th {
+    padding: 0.85rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .valor-cell {
+    color: var(--success);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .region-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .actions-cell {
+    display: flex;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.4;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--primary);
+    color: white;
+    padding: 0.9rem 1.3rem;
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 1000;
+    font-size: 0.9rem;
+    max-width: 320px;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    header { padding: 1.2rem 1rem; }
+    header h1 { font-size: 1.3rem; }
+    .container { padding: 1rem; }
+    .card { padding: 1rem; }
+    th, td { padding: 0.6rem 0.5rem; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Sistema de Gerenciamento de Vendas</h1>
+  <p>Controle completo de vendas com persistência local</p>
+</header>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card primary">
+      <div class="kpi-label">Total de Vendas</div>
+      <div class="kpi-value" id="kpi-total">0</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-label">Faturamento Total</div>
+      <div class="kpi-value" id="kpi-faturamento">R$ 0,00</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value" id="kpi-ticket">R$ 0,00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Maior Venda</div>
+      <div class="kpi-value" id="kpi-maior">R$ 0,00</div>
+    </div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" id="form-title">➕ Nova Venda</h2>
+    </div>
+    <form id="venda-form">
+      <input type="hidden" id="venda-id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nome-produto">Nome do Produto *</label>
+          <input type="text" id="nome-produto" required placeholder="Ex: Notebook Dell" />
+        </div>
+        <div class="form-group">
+          <label for="valor">Valor (R$) *</label>
+          <input type="number" id="valor" step="0.01" min="0" required placeholder="0,00" />
+        </div>
+        <div class="form-group">
+          <label for="data-venda">Data da Venda *</label>
+          <input type="date" id="data-venda" required />
+        </div>
+        <div class="form-group">
+          <label for="data-entrega">Data de Entrega *</label>
+          <input type="date" id="data-entrega" required />
+        </div>
+        <div class="form-group">
+          <label for="vendedor">Vendedor *</label>
+          <select id="vendedor" required>
+            <option value="">Selecione...</option>
+            <option>Daniela</option>
+            <option>Ana</option>
+            <option>Eduardo</option>
+            <option>Carlos</option>
+            <option>Bruno</option>
+            <option>Fernanda</option>
+            <option>Gabriel</option>
+            <option>Helena</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regiao">Região *</label>
+          <select id="regiao" required>
+            <option value="">Selecione...</option>
+            <option>Nordeste</option>
+            <option>Sudeste</option>
+            <option>Sul</option>
+            <option>Norte</option>
+            <option>Centro-Oeste</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cidade">Cidade *</label>
+          <input type="text" id="cidade" list="cidades-list" required placeholder="Ex: São Paulo" />
+          <datalist id="cidades-list">
+            <option>Recife</option>
+            <option>Belo Horizonte</option>
+            <option>São Paulo</option>
+            <option>Manaus</option>
+            <option>Curitiba</option>
+            <option>Salvador</option>
+            <option>Rio de Janeiro</option>
+            <option>Porto Alegre</option>
+            <option>Brasília</option>
+            <option>Fortaleza</option>
+          </datalist>
+        </div>
+        <div class="form-group full">
+          <label for="descricao">Descrição do Produto</label>
+          <textarea id="descricao" placeholder="Detalhes adicionais sobre o produto..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" id="btn-submit">💾 Salvar Venda</button>
+        <button type="button" class="btn-secondary" id="btn-cancelar" style="display:none;">✖ Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">🔍 Filtros</h2>
+      <button class="btn-secondary btn-sm" id="btn-limpar-filtros">Limpar Filtros</button>
+    </div>
+    <div class="filters">
+      <div class="form-group">
+        <label for="filtro-vendedor">Vendedor</label>
+        <select id="filtro-vendedor">
+          <option value="">Todos</option>
+          <option>Daniela</option>
+          <option>Ana</option>
+          <option>Eduardo</option>
+          <option>Carlos</option>
+          <option>Bruno</option>
+          <option>Fernanda</option>
+          <option>Gabriel</option>
+          <option>Helena</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filtro-regiao">Região</label>
+        <select id="filtro-regiao">
+          <option value="">Todas</option>
+          <option>Nordeste</option>
+          <option>Sudeste</option>
+          <option>Sul</option>
+          <option>Norte</option>
+          <option>Centro-Oeste</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filtro-busca">Buscar (produto/cidade)</label>
+        <input type="text" id="filtro-busca" placeholder="Digite para buscar..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">📋 Registros de Vendas</h2>
+      <button class="btn-danger btn-sm" id="btn-limpar-tudo">🗑 Limpar Tudo</button>
+    </div>
+    <div class="table-wrapper">
+      <table id="tabela-vendas">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Produto</th>
+            <th>Descrição</th>
+            <th>Data Venda</th>
+            <th>Data Entrega</th>
+            <th>Vendedor</th>
+            <th>Região</th>
+            <th>Cidade</th>
+            <th>Valor</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-vendas"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  'use strict';
+
+  // ============ ESTADO E CONSTANTES ============
+  const STORAGE_KEY = 'vendas_sistema_v1';
+  let vendas = [];
+  let editandoId = null;
+
+  // ============ UTILITÁRIOS ============
+  const formatarMoeda = (valor) =>
+    Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  const formatarData = (dataISO) => {
+    if (!dataISO) return '';
+    const [ano, mes, dia] = dataISO.split('-');
+    return `${dia}/${mes}/${ano}`;
+  };
+
+  const gerarProximoId = () => {
+    if (vendas.length === 0) return 1;
+    return Math.max(...vendas.map(v => v.id)) + 1;
+  };
+
+  const showToast = (mensagem, tipo = 'success') => {
+    const toast = document.getElementById('toast');
+    toast.textContent = mensagem;
+    toast.className = `toast show ${tipo}`;
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  };
+
+  // ============ PERSISTÊNCIA ============
+  const salvarNoStorage = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(vendas));
+  };
+
+  const carregarDoStorage = () => {
+    try {
+      const dados = localStorage.getItem(STORAGE_KEY);
+      vendas = dados ? JSON.parse(dados) : [];
+    } catch (e) {
+      console.error('Erro ao carregar dados:', e);
+      vendas = [];
+    }
+  };
+
+  // ============ CRUD ============
+  const criarVenda = (dados) => {
+    const novaVenda = {
+      id: gerarProximoId(),
+      ...dados
+    };
+    vendas.push(novaVenda);
+    salvarNoStorage();
+    return novaVenda;
+  };
+
+  const atualizarVenda = (id, dados) => {
+    const idx = vendas.findIndex(v => v.id === id);
+    if (idx !== -1) {
+      vendas[idx] = { id, ...dados };
+      salvarNoStorage();
+      return true;
+    }
+    return false;
+  };
+
+  const deletarVenda = (id) => {
+    vendas = vendas.filter(v => v.id !== id);
+    salvarNoStorage();
+  };
+
+  const limparTudo = () => {
+    vendas = [];
+    salvarNoStorage();
+  };
+
+  // ============ RENDERIZAÇÃO ============
+  const obterVendasFiltradas = () => {
+    const filtroVendedor = document.getElementById('filtro-vendedor').value;
+    const filtroRegiao = document.getElementById('filtro-regiao').value;
+    const filtroBusca = document.getElementById('filtro-busca').value.toLowerCase().trim();
+
+    return vendas.filter(v => {
+      if (filtroVendedor && v.vendedor !== filtroVendedor) return false;
+      if (filtroRegiao && v.regiao !== filtroRegiao) return false;
+      if (filtroBusca) {
+        const texto = `${v.nomeProduto} ${v.cidade} ${v.descricao}`.toLowerCase();
+        if (!texto.includes(filtroBusca)) return false;
+      }
+      return true;
+    });
+  };
+
+  const renderizarTabela = () => {
+    const tbody = document.getElementById('tbody-vendas');
+    const filtradas = obterVendasFiltradas();
+
+    if (filtradas.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="10">
+            <div class="empty-state">
+              <div class="empty-state-icon">📭</div>
+              <div>Nenhuma venda encontrada</div>
+            </div>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtradas.map(v => `
+      <tr>
+        <td><strong>#${String(v.id).padStart(4, '0')}</strong></td>
+        <td><strong>${escapeHtml(v.nomeProduto)}</strong></td>
+        <td>${escapeHtml(v.descricao || '-')}</td>
+        <td>${formatarData(v.dataVenda)}</td>
+        <td>${formatarData(v.dataEntrega)}</td>
+        <td>${escapeHtml(v.vendedor)}</td>
+        <td><span class="region-badge">${escapeHtml(v.regiao)}</span></td>
+        <td>${escapeHtml(v.cidade)}</td>
+        <td class="valor-cell">${formatarMoeda(v.valor)}</td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn-warning btn-sm" onclick="editarVenda(${v.id})" title="Editar">✏️</button>
+            <button class="btn-danger btn-sm" onclick="excluirVenda(${v.id})" title="Excluir">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  const escapeHtml = (str) => {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  const renderizarKPIs = () => {
+    const total = vendas.length;
+    const faturamento = vendas.reduce((acc, v) => acc + Number(v.valor || 0), 0);
+    const ticket = total > 0 ? faturamento / total : 0;
+    const maior = total > 0 ? Math.max(...vendas.map(v => Number(v.valor || 0))) : 0;
+
+    document.getElementById('kpi-total').textContent = total;
+    document.getElementById('kpi-faturamento').textContent = formatarMoeda(faturamento);
+    document.getElementById('kpi-ticket').textContent = formatarMoeda(ticket);
+    document.getElementById('kpi-maior').textContent = formatarMoeda(maior);
+  };
+
+  const renderizarTudo = () => {
+    renderizarTabela();
+    renderizarKPIs();
+  };
+
+  // ============ FORMULÁRIO ============
+  const limparFormulario = () => {
+    document.getElementById('venda-form').reset();
+    document.getElementById('venda-id').value = '';
+    editandoId = null;
+    document.getElementById('form-title').textContent = '➕ Nova Venda';
+    document.getElementById('btn-submit').textContent = '💾 Salvar Venda';
+    document.getElementById('btn-cancelar').style.display = 'none';
+  };
+
+  const preencherFormulario = (venda) => {
+    document.getElementById('venda-id').value = venda.id;
+    document.getElementById('nome-produto').value = venda.nomeProduto;
+    document.getElementById('descricao').value = venda.descricao || '';
+    document.getElementById('data-venda').value = venda.dataVenda;
+    document.getElementById('data-entrega').value = venda.dataEntrega;
+    document.getElementById('vendedor').value = venda.vendedor;
+    document.getElementById('regiao').value = venda.regiao;
+    document.getElementById('cidade').value = venda.cidade;
+    document.getElementById('valor').value = venda.valor;
+    editandoId = venda.id;
+    document.getElementById('form-title').textContent = `✏️ Editando Venda #${String(venda.id).padStart(4, '0')}`;
+    document.getElementById('btn-submit').textContent = '💾 Atualizar Venda';
+    document.getElementById('btn-cancelar').style.display = 'inline-flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // ============ HANDLERS GLOBAIS ============
+  window.editarVenda = (id) => {
+    const venda = vendas.find(v => v.id === id);
+    if (venda) preencherFormulario(venda);
+  };
+
+  window.excluirVenda = (id) => {
+    if (confirm(`Deseja realmente excluir a venda #${String(id).padStart(4, '0')}?`)) {
+      deletarVenda(id);
+      if (editandoId === id) limparFormulario();
+      renderizarTudo();
+      showToast('Venda excluída com sucesso!', 'success');
+    }
+  };
+
+  // ============ EVENTOS ============
+  document.getElementById('venda-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const dados = {
+      nomeProduto: document.getElementById('nome-produto').value.trim(),
+      descricao: document.getElementById('descricao').value.trim(),
+      dataVenda: document.getElementById('data-venda').value,
+      dataEntrega: document.getElementById('data-entrega').value,
+      vendedor: document.getElementById('vendedor').value,
+      regiao: document.getElementById('regiao').value,
+      cidade: document.getElementById('cidade').value.trim(),
+      valor: parseFloat(document.getElementById('valor').value)
+    };
+
+    if (dados.dataEntrega < dados.dataVenda) {
+      showToast('Data de entrega não pode ser anterior à data de venda!', 'error');
+      return;
+    }
+
+    if (editandoId !== null) {
+      atualizarVenda(editandoId, dados);
+      showToast('Venda atualizada com sucesso!', 'success');
+    } else {
+      criarVenda(dados);
+      showToast('Venda cadastrada com sucesso!', 'success');
+    }
+
+    limparFormulario();
+    renderizarTudo();
+  });
+
+  document.getElementById('btn-cancelar').addEventListener('click', () => {
+    limparFormulario();
+    showToast('Edição cancelada', 'error');
+  });
+
+  document.getElementById('btn-limpar-filtros').addEventListener('click', () => {
+    document.getElementById('filtro-vendedor').value = '';
+    document.getElementById('filtro-regiao').value = '';
+    document.getElementById('filtro-busca').value = '';
+    renderizarTabela();
+  });
+
+  ['filtro-vendedor', 'filtro-regiao', 'filtro-busca'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderizarTabela);
+    document.getElementById(id).addEventListener('change', renderizarTabela);
+  });
+
+  document.getElementById('btn-limpar-tudo').addEventListener('click', () => {
+    if (vendas.length === 0) {
+      showToast('Não há registros para limpar', 'error');
+      return;
+    }
+    if (confirm('⚠️ ATENÇÃO: Isso irá apagar TODAS as vendas. Deseja continuar?')) {
+      limparTudo();
+      limparFormulario();
+      renderizarTudo();
+      showToast('Todos os registros foram removidos', 'success');
+    }
+  });
+
+  // ============ INICIALIZAÇÃO ============
+  document.addEventListener('DOMContentLoaded', () => {
+    carregarDoStorage();
+    renderizarTudo();
+    // Define data padrão como hoje
+    const hoje = new Date().toISOString().split('T')[0];
+    document.getElementById('data-venda').value = hoje;
+  });
+</script>
+
+</body>
+</html>
